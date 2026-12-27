@@ -4,6 +4,63 @@ A local-first learning and evidence-tracking application for a 20-week transitio
 
 The application uses Streamlit, SQLite, SQLAlchemy, Pandas, Plotly, Pydantic and local Ollama. It records roadmap progress, study time, assessments, weak areas, reflections and uploaded evidence entirely on the user's computer.
 
+## Application Architecture
+
+```mermaid
+flowchart TD
+    U[User in Browser] -->|HTTPS on localhost| ST[Streamlit Application]
+
+    ST --> UI[Dashboard and Chat UI]
+    UI --> OV[Overview]
+    UI --> RM[Learning Roadmap]
+    UI --> WW[Weekly Workspace]
+    UI --> KA[Knowledge Assessments]
+    UI --> NE[Notes and Evidence]
+    UI --> WA[Weak Areas]
+    UI --> RP[Reports]
+    UI --> SET[Settings]
+
+    ST --> BL[Python Application Services]
+    BL --> PS[Progress and Mastery Service]
+    BL --> QS[Question Bank and Scoring Service]
+    BL --> FS[Upload and File Service]
+    BL --> RS[CSV and PDF Report Service]
+
+    PS --> ORM[SQLAlchemy ORM]
+    QS --> ORM
+    FS --> ORM
+    RS --> ORM
+
+    ORM --> DB[(SQLite learning_tracker.db)]
+    FS -->|Stores unique files| LD[(Local Data Directory)]
+
+    LD --> NOTES[Notes and Markdown]
+    LD --> PDF[PDF and DOCX]
+    LD --> IMG[Screenshots and Diagrams]
+    LD --> EXP[CSV and PDF Exports]
+    LD --> BAK[Database Backups]
+
+    UI --> AG[NVK Agent Floating Chat]
+    AG --> CT[Roadmap and Document Context Builder]
+    CT --> DB
+    CT --> LD
+    CT --> OLL[Ollama API localhost:11434]
+    OLL --> LM[Local llama3.2 Model]
+    LM --> AG
+
+    subgraph LOCAL_MACHINE[All Data Stays on the Laptop]
+        ST
+        BL
+        ORM
+        DB
+        LD
+        OLL
+        LM
+    end
+```
+
+The browser communicates only with the local Streamlit process. SQLAlchemy reads roadmap and learning state from SQLite, upload services write files to the local data directory, and the NVK Agent builds its answers from database context plus selected local documents. Ollama runs on the laptop and no personal learning data is sent to a cloud model.
+
 ## Table of Contents
 
 1. [What the application provides](#what-the-application-provides)
