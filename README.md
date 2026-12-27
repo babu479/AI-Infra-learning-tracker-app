@@ -49,8 +49,8 @@ flowchart TD
         LM[Local llama3.2 Model]:::model
     end
 
-    U -->|Local HTTPS| ST
-    ST --> UI
+    U ==>|Local HTTPS| ST
+    ST ==>|User interface| UI
     UI --> OV
     UI --> RM
     UI --> WW
@@ -60,7 +60,7 @@ flowchart TD
     UI --> RP
     UI --> SET
 
-    ST --> BL
+    ST ==>|Application calls| BL
     BL --> PS
     BL --> QS
     BL --> FS
@@ -71,8 +71,8 @@ flowchart TD
     FS --> ORM
     RS --> ORM
 
-    ORM --> DB
-    FS -->|Unique filenames| LD
+    ORM ==>|Read and write| DB
+    FS ==>|Unique filenames| LD
     LD --> NOTES
     LD --> PDF
     LD --> IMG
@@ -80,12 +80,20 @@ flowchart TD
     LD --> BAK
 
     UI --> AG
-    AG --> CT
-    CT --> DB
-    CT --> LD
-    CT --> OLL
-    OLL --> LM
-    LM --> AG
+    AG ==>|Ask question| CT
+    CT ==>|Roadmap state| DB
+    CT ==>|Learning documents| LD
+    CT ==>|Grounded prompt| OLL
+    OLL ==>|Generate answer| LM
+    LM ==>|Chat response| AG
+
+    click ST "#launch-the-application" "View launch instructions"
+    click OV "#overview" "View dashboard overview"
+    click WW "#weekly-workspace" "View weekly workspace"
+    click KA "#knowledge-assessments" "View assessment workflow"
+    click NE "#local-evidence-and-uploads" "View evidence and upload instructions"
+    click AG "#nvk-agent-chatbot" "View NVK Agent setup"
+    click DB "#backup-and-restore" "View database backup instructions"
 
     classDef user fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
     classDef frontend fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
