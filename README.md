@@ -8,55 +8,101 @@ The application uses Streamlit, SQLite, SQLAlchemy, Pandas, Plotly, Pydantic and
 
 ```mermaid
 flowchart TD
-    U[User in Browser] -->|HTTPS on localhost| ST[Streamlit Application]
+    U([User in Browser]):::user
 
-    ST --> UI[Dashboard and Chat UI]
-    UI --> OV[Overview]
-    UI --> RM[Learning Roadmap]
-    UI --> WW[Weekly Workspace]
-    UI --> KA[Knowledge Assessments]
-    UI --> NE[Notes and Evidence]
-    UI --> WA[Weak Areas]
-    UI --> RP[Reports]
-    UI --> SET[Settings]
+    subgraph EXPERIENCE[Dashboard Experience]
+        ST[Streamlit Application]:::frontend
+        UI[Tab Navigation and Chat UI]:::frontend
+        OV[Overview]:::feature
+        RM[Learning Roadmap]:::feature
+        WW[Weekly Workspace]:::feature
+        KA[Knowledge Assessments]:::feature
+        NE[Notes and Evidence]:::feature
+        WA[Weak Areas]:::feature
+        RP[Reports]:::feature
+        SET[Settings]:::feature
+        AG[NVK Agent Floating Chat]:::agent
+    end
 
-    ST --> BL[Python Application Services]
-    BL --> PS[Progress and Mastery Service]
-    BL --> QS[Question Bank and Scoring Service]
-    BL --> FS[Upload and File Service]
-    BL --> RS[CSV and PDF Report Service]
+    subgraph BUSINESS[Python Application Services]
+        BL[Application Services]:::service
+        PS[Progress and Mastery]:::service
+        QS[Question Bank and Scoring]:::service
+        FS[Upload and File Management]:::service
+        RS[CSV and PDF Reports]:::service
+    end
 
-    PS --> ORM[SQLAlchemy ORM]
+    subgraph DATA[Local Data and Storage]
+        ORM[SQLAlchemy ORM]:::data
+        DB[(SQLite learning_tracker.db)]:::database
+        LD[(Local Data Directory)]:::storage
+        NOTES[Notes and Markdown]:::file
+        PDF[PDF and DOCX]:::file
+        IMG[Screenshots and Diagrams]:::file
+        EXP[CSV and PDF Exports]:::file
+        BAK[Database Backups]:::file
+    end
+
+    subgraph AI[Local AI Assistant]
+        CT[Roadmap and Document Context Builder]:::agent
+        OLL[Ollama API localhost:11434]:::ollama
+        LM[Local llama3.2 Model]:::model
+    end
+
+    U -->|Local HTTPS| ST
+    ST --> UI
+    UI --> OV
+    UI --> RM
+    UI --> WW
+    UI --> KA
+    UI --> NE
+    UI --> WA
+    UI --> RP
+    UI --> SET
+
+    ST --> BL
+    BL --> PS
+    BL --> QS
+    BL --> FS
+    BL --> RS
+
+    PS --> ORM
     QS --> ORM
     FS --> ORM
     RS --> ORM
 
-    ORM --> DB[(SQLite learning_tracker.db)]
-    FS -->|Stores unique files| LD[(Local Data Directory)]
+    ORM --> DB
+    FS -->|Unique filenames| LD
+    LD --> NOTES
+    LD --> PDF
+    LD --> IMG
+    LD --> EXP
+    LD --> BAK
 
-    LD --> NOTES[Notes and Markdown]
-    LD --> PDF[PDF and DOCX]
-    LD --> IMG[Screenshots and Diagrams]
-    LD --> EXP[CSV and PDF Exports]
-    LD --> BAK[Database Backups]
-
-    UI --> AG[NVK Agent Floating Chat]
-    AG --> CT[Roadmap and Document Context Builder]
+    UI --> AG
+    AG --> CT
     CT --> DB
     CT --> LD
-    CT --> OLL[Ollama API localhost:11434]
-    OLL --> LM[Local llama3.2 Model]
+    CT --> OLL
+    OLL --> LM
     LM --> AG
 
-    subgraph LOCAL_MACHINE[All Data Stays on the Laptop]
-        ST
-        BL
-        ORM
-        DB
-        LD
-        OLL
-        LM
-    end
+    classDef user fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
+    classDef frontend fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    classDef feature fill:#ede9fe,stroke:#7c3aed,color:#4c1d95,stroke-width:2px
+    classDef service fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
+    classDef data fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef database fill:#bbf7d0,stroke:#15803d,color:#14532d,stroke-width:3px
+    classDef storage fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
+    classDef file fill:#ffedd5,stroke:#ea580c,color:#7c2d12,stroke-width:1.5px
+    classDef agent fill:#fce7f3,stroke:#db2777,color:#831843,stroke-width:2px
+    classDef ollama fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e,stroke-width:2px
+    classDef model fill:#f5d0fe,stroke:#a21caf,color:#701a75,stroke-width:2px
+
+    style EXPERIENCE fill:#eff6ff,stroke:#60a5fa,stroke-width:2px
+    style BUSINESS fill:#ecfeff,stroke:#22d3ee,stroke-width:2px
+    style DATA fill:#f0fdf4,stroke:#4ade80,stroke-width:2px
+    style AI fill:#fdf2f8,stroke:#f472b6,stroke-width:2px
 ```
 
 The browser communicates only with the local Streamlit process. SQLAlchemy reads roadmap and learning state from SQLite, upload services write files to the local data directory, and the NVK Agent builds its answers from database context plus selected local documents. Ollama runs on the laptop and no personal learning data is sent to a cloud model.
