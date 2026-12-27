@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+data/learning_tracker.db
+data/backups/
+data/attachments/
+data/screenshots/
+data/exports/
+.pytest_cache/
